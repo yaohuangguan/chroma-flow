@@ -43,6 +43,10 @@ const App: React.FC = () => {
   };
 
   const currentCss = generateCss(gradient);
+  
+  // Calculate fallback color (first stop)
+  const sortedStops = [...gradient.stops].sort((a, b) => a.position - b.position);
+  const fallbackColor = sortedStops.length > 0 ? formatColor(sortedStops[0].color) : '#ffffff';
 
   const addToHistory = (g: GradientData) => {
     setHistory(prev => {
@@ -75,7 +79,8 @@ const App: React.FC = () => {
   };
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(`background: ${currentCss};`);
+    const code = `background: ${fallbackColor};\nbackground: ${currentCss};`;
+    navigator.clipboard.writeText(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -172,9 +177,13 @@ const App: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <code className="font-mono text-sm leading-relaxed block break-all opacity-90">
+              <div className="font-mono text-xs sm:text-sm leading-relaxed opacity-90 overflow-x-auto whitespace-pre-wrap">
+                <span className="text-slate-500 select-none">/* Fallback for old browsers */</span>
+                <br />
+                <span className="text-pink-400">background</span>: {fallbackColor};
+                <br /><br />
                 <span className="text-pink-400">background</span>: {currentCss};
-              </code>
+              </div>
             </div>
 
             {/* Palette Card */}
